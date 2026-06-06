@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Predictions by Pricky</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a3d1a;
+    --surface: #2d6a2d;
+    --surface2: #245424;
+    --border: rgba(255,255,255,0.10);
+    --border2: rgba(255,255,255,0.18);
+    --text: #f0f0f0;
+    --muted: #a8c8a8;
+    --accent: #c8f135;
+    --accent-dim: rgba(200,241,53,0.12);
+    --red: #ff4f4f;
+    --red-dim: rgba(255,79,79,0.12);
+    --green: #c8f135;
+    --green-dim: rgba(200,241,53,0.12);
+    --amber: #ffb830;
+    --amber-dim: rgba(255,184,48,0.12);
+    --blue: #5b9cf6;
+    --blue-dim: rgba(91,156,246,0.12);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem; height: 60px;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(26,61,26,0.92);
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 2px; color: var(--accent); }
+  .nav-logo span { color: var(--text); }
+  .nav-right { display: flex; gap: 8px; align-items: center; }
+  .nav-btn {
+    padding: 7px 16px; border-radius: 6px; font-size: 13px; font-weight: 500;
+    cursor: pointer; border: 1px solid var(--border2); background: transparent; color: var(--muted);
+    font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+  }
+  .nav-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.25); }
+  .nav-btn.accent { background: var(--accent); color: #0d0d0d; border-color: var(--accent); }
+  .nav-btn.accent:hover { background: #d4f54a; }
+
+  /* HERO / STATS BAR */
+  .stats-bar {
+    display: flex; align-items: stretch;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .stat-item {
+    flex: 1; min-width: 130px; padding: 20px 24px;
+    border-right: 1px solid var(--border);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-label { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+  .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 32px; letter-spacing: 1px; color: var(--text); line-height: 1; }
+  .stat-value.green { color: var(--green); }
+  .stat-value.red { color: var(--red); }
+
+  /* MAIN */
+  .container { max-width: 880px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  /* FILTER ROW */
+  .filter-row { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; }
+  .filter-select {
+    padding: 7px 12px; border-radius: 6px; font-size: 13px;
+    border: 1px solid var(--border2); background: var(--surface); color: var(--text);
+    font-family: 'DM Sans', sans-serif; cursor: pointer;
+  }
+  .filter-select:focus { outline: none; border-color: var(--accent); }
+  .filter-label { font-size: 12px; color: var(--muted); margin-right: 4px; }
+
+  /* TIP CARDS */
+  .tips-list { display: flex; flex-direction: column; gap: 12px; }
+  .tip-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem 1.4rem;
+    transition: border-color 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .tip-card::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .tip-card:hover { border-color: var(--border2); }
+  .tip-card:hover::before { opacity: 1; }
+  .tip-card.status-win::before { opacity: 1; background: var(--green); }
+  .tip-card.status-loss::before { opacity: 1; background: var(--red); }
+  .tip-card.status-push::before { opacity: 1; background: var(--amber); }
+
+  .tip-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .tip-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .badge {
+    font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 20px;
+    font-family: 'DM Mono', monospace; letter-spacing: 0.02em;
+  }
+  .badge-sport { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(91,156,246,0.2); }
+  .badge-win { background: var(--green-dim); color: var(--green); border: 1px solid rgba(200,241,53,0.2); }
+  .badge-loss { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,79,79,0.2); }
+  .badge-push { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(255,184,48,0.2); }
+  .badge-pending { background: rgba(255,255,255,0.05); color: var(--muted); border: 1px solid var(--border2); }
+  .badge-conf { background: transparent; color: var(--muted); border: 1px solid var(--border); font-size: 10px; }
+
+  .tip-match { font-size: 16px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .tip-pick {
+    font-family: 'DM Mono', monospace; font-size: 13px; color: var(--accent);
+    margin-top: 3px;
+  }
+  .tip-odds-stake { display: flex; gap: 16px; margin-top: 4px; }
+  .tip-odds-stake span { font-size: 12px; color: var(--muted); }
+  .tip-odds-stake strong { color: var(--text); font-weight: 500; }
+
+  .tip-analysis {
+    font-size: 13px; color: rgba(240,240,240,0.6); line-height: 1.6;
+    border-top: 1px solid var(--border);
+    padding-top: 10px; margin-top: 10px;
+  }
+  .tip-footer { display: flex; align-items: center; gap: 16px; margin-top: 10px; flex-wrap: wrap; }
+  .tip-meta-item { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+
+  /* PROFIT BADGE */
+  .pl-badge {
+    margin-left: auto; font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500;
+    padding: 3px 10px; border-radius: 6px;
+  }
+  .pl-pos { background: var(--green-dim); color: var(--green); }
+  .pl-neg { background: var(--red-dim); color: var(--red); }
+  .pl-zero { background: var(--amber-dim); color: var(--amber); }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 4rem 2rem; color: var(--muted); }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.3; }
+  .empty p { font-size: 14px; }
+
+  /* LOADING */
+  .loading { text-align: center; padding: 3rem; color: var(--muted); font-size: 14px; }
+  .spinner {
+    width: 28px; height: 28px; border: 2px solid var(--border2);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.7s linear infinite; margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* MODAL OVERLAY */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; padding: 1rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 14px; padding: 2rem; width: 100%; max-width: 520px;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal h2 { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 1px; margin-bottom: 1.2rem; color: var(--accent); }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 5px; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 9px 12px; border-radius: 7px;
+    border: 1px solid var(--border2); background: var(--surface2);
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px;
+    transition: border-color 0.15s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: var(--accent);
+  }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.2rem; }
+  .btn { padding: 9px 20px; border-radius: 7px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; border: 1px solid var(--border2); background: transparent; color: var(--muted); transition: all 0.15s; }
+  .btn:hover { color: var(--text); border-color: var(--border2); background: var(--surface2); }
+  .btn-accent { background: var(--accent); color: #0d0d0d; border-color: var(--accent); }
+  .btn-accent:hover { background: #d4f54a; border-color: #d4f54a; color: #0d0d0d; }
+  .btn-danger { background: var(--red-dim); color: var(--red); border-color: rgba(255,79,79,0.2); }
+  .btn-danger:hover { background: rgba(255,79,79,0.2); }
+
+  /* ADMIN ACTIONS ON CARDS */
+  .admin-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .status-btn {
+    padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 500;
+    cursor: pointer; border: 1px solid; background: transparent; font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+  }
+  .status-btn.win { color: var(--green); border-color: rgba(200,241,53,0.3); }
+  .status-btn.win:hover { background: var(--green-dim); }
+  .status-btn.loss { color: var(--red); border-color: rgba(255,79,79,0.3); }
+  .status-btn.loss:hover { background: var(--red-dim); }
+  .status-btn.push { color: var(--amber); border-color: rgba(255,184,48,0.3); }
+  .status-btn.push:hover { background: var(--amber-dim); }
+  .status-btn.del { color: var(--muted); border-color: var(--border); margin-left: auto; }
+  .status-btn.del:hover { color: var(--red); border-color: rgba(255,79,79,0.3); background: var(--red-dim); }
+
+  /* LOGIN MODAL */
+  .login-modal { max-width: 360px; }
+  .login-modal h2 { color: var(--text); }
+  .error-msg { font-size: 13px; color: var(--red); margin-top: 8px; display: none; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 999;
+    background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px;
+    padding: 12px 18px; font-size: 13px; color: var(--text);
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.25s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: rgba(200,241,53,0.3); color: var(--green); }
+  .toast.error { border-color: rgba(255,79,79,0.3); color: var(--red); }
+
+  /* SECTION TITLE */
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 1px; color: var(--muted); margin-bottom: 1rem; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    nav { padding: 0 1rem; }
+    .container { padding: 1.5rem 1rem; }
+    .stats-bar { flex-wrap: wrap; }
+    .stat-item { min-width: 50%; border-right: none; border-bottom: 1px solid var(--border); }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Predictions by <span>Pricky</span></div>
+  <div class="nav-right">
+    <span id="adminBadge" style="display:none; font-size:12px; color:var(--accent); font-weight:500; margin-right:4px;">● ADMIN</span>
+    <button class="nav-btn" id="loginBtn" onclick="openLogin()">Admin</button>
+    <button class="nav-btn accent" id="addTipBtn" style="display:none;" onclick="openAddTip()">+ Add tip</button>
+    <button class="nav-btn" id="logoutBtn" style="display:none;" onclick="logout()">Log out</button>
+  </div>
+</nav>
+
+<!-- STATS BAR -->
+<div class="stats-bar" id="statsBar">
+  <div class="stat-item"><div class="stat-label">Total tips</div><div class="stat-value" id="statTotal">—</div></div>
+  <div class="stat-item"><div class="stat-label">Win rate</div><div class="stat-value green" id="statWR">—</div></div>
+  <div class="stat-item"><div class="stat-label">Record</div><div class="stat-value" id="statRecord">—</div></div>
+  <div class="stat-item"><div class="stat-label">Profit / loss</div><div class="stat-value" id="statPL">—</div></div>
+  <div class="stat-item"><div class="stat-label">Avg odds</div><div class="stat-value" id="statOdds">—</div></div>
+</div>
+
+<!-- MAIN -->
+<div class="container">
+  <div class="filter-row">
+    <span class="filter-label">Filter:</span>
+    <select class="filter-select" id="filterSport" onchange="applyFilters()">
+      <option value="">All sports</option>
+    </select>
+    <select class="filter-select" id="filterStatus" onchange="applyFilters()">
+      <option value="">All statuses</option>
+      <option value="pending">Pending</option>
+      <option value="win">Win</option>
+      <option value="loss">Loss</option>
+      <option value="push">Push</option>
+    </select>
+  </div>
+  <div class="section-title" id="listTitle">Latest tips</div>
+  <div id="tipsList"></div>
+</div>
+
+<!-- ADD TIP MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h2>Post a tip</h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Match / event *</label>
+        <input type="text" id="fMatch" placeholder="e.g. Man Utd vs Chelsea">
+      </div>
+      <div class="form-group">
+        <label>Sport *</label>
+        <select id="fSport">
+          <option>Football</option><option>Basketball</option><option>Tennis</option>
+          <option>Baseball</option><option>American Football</option><option>Hockey</option>
+          <option>Cricket</option><option>Rugby</option><option>MMA / Boxing</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Tip / pick *</label>
+      <input type="text" id="fTip" placeholder="e.g. Over 2.5 goals, Man Utd to win, etc.">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Odds</label>
+        <input type="number" id="fOdds" placeholder="e.g. 1.85" step="0.01" min="1">
+      </div>
+      <div class="form-group">
+        <label>Stake (units)</label>
+        <input type="number" id="fStake" placeholder="e.g. 2" step="0.5" min="0">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Match date</label>
+        <input type="date" id="fDate">
+      </div>
+      <div class="form-group">
+        <label>Confidence</label>
+        <select id="fConf">
+          <option value="★★★★★ Very high">★★★★★ Very high</option>
+          <option value="★★★★ High">★★★★ High</option>
+          <option value="★★★ Medium" selected>★★★ Medium</option>
+          <option value="★★ Low">★★ Low</option>
+          <option value="★ Speculative">★ Speculative</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>League / competition</label>
+      <input type="text" id="fLeague" placeholder="e.g. Premier League, NBA, ATP Tour">
+    </div>
+    <div class="form-group">
+      <label>Analysis / reasoning</label>
+      <textarea id="fAnalysis" placeholder="Share your reasoning, key stats, form, injuries..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeAddModal()">Cancel</button>
+      <button class="btn btn-accent" onclick="submitTip()" id="submitBtn">Post tip</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal login-modal">
+    <h2>Admin login</h2>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPw" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="error-msg" id="loginError">Incorrect password.</div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeLogin()">Cancel</button>
+      <button class="btn btn-accent" onclick="doLogin()">Log in</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://otvphpjascjoicujaule.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_AoGSz4i89l0oAcbnvIQYuw_c2EDBa3G';
+const ADMIN_PW = 'cocacola123!';
+const API = `${SUPABASE_URL}/rest/v1/tips`;
+
+let tips = [];
+let isAdmin = sessionStorage.getItem('tipsterAdmin') === '1';
+
+function headers(extra = {}) {
+  return {
+    'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${SUPABASE_KEY}`,
+    'Content-Type': 'application/json',
+    'Prefer': 'return=representation',
+    ...extra
+  };
+}
+
+async function loadTips() {
+  document.getElementById('tipsList').innerHTML = `<div class="loading"><div class="spinner"></div>Loading tips...</div>`;
+  try {
+    const res = await fetch(`${API}?order=created_at.desc`, { headers: headers() });
+    tips = await res.json();
+    renderAll();
+  } catch(e) {
+    document.getElementById('tipsList').innerHTML = `<div class="empty"><div class="empty-icon">⚠</div><p>Could not load tips. Check your connection.</p></div>`;
+  }
+}
+
+function calcPL(t) {
+  if (!t.stake) return null;
+  if (t.status === 'win') return +((+(t.odds||1) - 1) * t.stake).toFixed(2);
+  if (t.status === 'loss') return -(+t.stake);
+  if (t.status === 'push') return 0;
+  return null;
+}
+
+function renderStats(filtered) {
+  const settled = filtered.filter(t => t.status !== 'pending');
+  const wins = filtered.filter(t => t.status === 'win').length;
+  const losses = filtered.filter(t => t.status === 'loss').length;
+  const wr = settled.length ? Math.round(wins / settled.length * 100) : null;
+  const profits = filtered.map(calcPL).filter(v => v !== null);
+  const pl = profits.reduce((a,b) => a+b, 0);
+  const oddsArr = filtered.filter(t => t.odds).map(t => +t.odds);
+  const avgOdds = oddsArr.length ? (oddsArr.reduce((a,b)=>a+b,0)/oddsArr.length).toFixed(2) : null;
+
+  document.getElementById('statTotal').textContent = filtered.length;
+  document.getElementById('statWR').textContent = wr !== null ? wr + '%' : '—';
+  document.getElementById('statWR').className = 'stat-value' + (wr !== null ? (wr >= 50 ? ' green' : ' red') : '');
+  document.getElementById('statRecord').textContent = `${wins}W / ${losses}L`;
+  const plEl = document.getElementById('statPL');
+  plEl.textContent = profits.length ? (pl >= 0 ? '+' : '') + pl.toFixed(1) + 'u' : '—';
+  plEl.className = 'stat-value' + (profits.length ? (pl >= 0 ? ' green' : ' red') : '');
+  document.getElementById('statOdds').textContent = avgOdds || '—';
+
+  const sports = [...new Set(tips.map(t => t.sport))];
+  const sel = document.getElementById('filterSport');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All sports</option>' + sports.map(s => `<option${s===cur?' selected':''}>${s}</option>`).join('');
+}
+
+function applyFilters() {
+  const sport = document.getElementById('filterSport').value;
+  const status = document.getElementById('filterStatus').value;
+  const filtered = tips.filter(t => {
+    if (sport && t.sport !== sport) return false;
+    if (status && t.status !== status) return false;
+    return true;
+  });
+  renderStats(filtered);
+  renderList(filtered);
+  document.getElementById('listTitle').textContent = filtered.length + ' tip' + (filtered.length !== 1 ? 's' : '');
+}
+
+function renderAll() {
+  applyFilters();
+}
+
+function statusBadge(s) {
+  const map = { win: 'badge-win', loss: 'badge-loss', push: 'badge-push', pending: 'badge-pending' };
+  const label = { win: '✓ WIN', loss: '✗ LOSS', push: '~ PUSH', pending: 'PENDING' };
+  return `<span class="badge ${map[s]||'badge-pending'}">${label[s]||s.toUpperCase()}</span>`;
+}
+
+function renderList(filtered) {
+  const el = document.getElementById('tipsList');
+  if (!filtered.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><p>No tips found.</p></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="tips-list">${filtered.map(t => {
+    const pl = calcPL(t);
+    const plHtml = pl !== null
+      ? `<span class="pl-badge ${pl > 0 ? 'pl-pos' : pl < 0 ? 'pl-neg' : 'pl-zero'}">${pl >= 0 ? '+' : ''}${pl.toFixed(1)}u</span>`
+      : '';
+    const adminHtml = isAdmin ? `
+      <div class="admin-actions">
+        ${t.status === 'pending' ? `
+          <button class="status-btn win" onclick="setStatus(${t.id},'win')">✓ Win</button>
+          <button class="status-btn loss" onclick="setStatus(${t.id},'loss')">✗ Loss</button>
+          <button class="status-btn push" onclick="setStatus(${t.id},'push')">~ Push</button>
+        ` : `<button class="status-btn push" onclick="setStatus(${t.id},'pending')">↩ Reset</button>`}
+        <button class="status-btn del" onclick="deleteTip(${t.id})">🗑 Delete</button>
+      </div>` : '';
+    return `
+    <div class="tip-card status-${t.status}">
+      <div class="tip-top">
+        <div style="flex:1;">
+          <div class="tip-badges">
+            <span class="badge badge-sport">${t.sport}</span>
+            ${statusBadge(t.status)}
+            ${t.confidence ? `<span class="badge badge-conf">${t.confidence}</span>` : ''}
+          </div>
+          <div class="tip-match">${t.match}</div>
+          <div class="tip-pick">${t.tip}</div>
+          <div class="tip-odds-stake">
+            ${t.odds ? `<span>Odds <strong>${t.odds}</strong></span>` : ''}
+            ${t.stake ? `<span>Stake <strong>${t.stake}u</strong></span>` : ''}
+            ${t.league ? `<span>🏆 <strong>${t.league}</strong></span>` : ''}
+          </div>
+        </div>
+        ${plHtml}
+      </div>
+      ${t.analysis ? `<div class="tip-analysis">${t.analysis}</div>` : ''}
+      <div class="tip-footer">
+        ${t.match_date ? `<span class="tip-meta-item">📅 ${t.match_date}</span>` : ''}
+        <span class="tip-meta-item" style="margin-left:auto;">Posted ${new Date(t.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</span>
+      </div>
+      ${adminHtml}
+    </div>`;
+  }).join('')}</div>`;
+}
+
+async function setStatus(id, status) {
+  try {
+    await fetch(`${API}?id=eq.${id}`, {
+      method: 'PATCH',
+      headers: headers(),
+      body: JSON.stringify({ status })
+    });
+    const t = tips.find(x => x.id === id);
+    if (t) t.status = status;
+    renderAll();
+    toast('Status updated', 'success');
+  } catch(e) { toast('Update failed', 'error'); }
+}
+
+async function deleteTip(id) {
+  if (!confirm('Delete this tip?')) return;
+  try {
+    await fetch(`${API}?id=eq.${id}`, { method: 'DELETE', headers: headers() });
+    tips = tips.filter(x => x.id !== id);
+    renderAll();
+    toast('Tip deleted', 'success');
+  } catch(e) { toast('Delete failed', 'error'); }
+}
+
+function openAddTip() {
+  document.getElementById('fDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('addModal').classList.add('open');
+}
+function closeAddModal() {
+  document.getElementById('addModal').classList.remove('open');
+}
+
+async function submitTip() {
+  const match = document.getElementById('fMatch').value.trim();
+  const tip = document.getElementById('fTip').value.trim();
+  if (!match || !tip) { toast('Match and tip are required', 'error'); return; }
+  const btn = document.getElementById('submitBtn');
+  btn.textContent = 'Posting...'; btn.disabled = true;
+  const body = {
+    match, tip,
+    sport: document.getElementById('fSport').value,
+    odds: parseFloat(document.getElementById('fOdds').value) || null,
+    stake: parseFloat(document.getElementById('fStake').value) || null,
+    confidence: document.getElementById('fConf').value,
+    analysis: document.getElementById('fAnalysis').value.trim() || null,
+    match_date: document.getElementById('fDate').value || null,
+    league: document.getElementById('fLeague').value.trim() || null,
+    status: 'pending'
+  };
+  try {
+    const res = await fetch(API, { method: 'POST', headers: headers(), body: JSON.stringify(body) });
+    const data = await res.json();
+    tips.unshift(data[0]);
+    closeAddModal();
+    ['fMatch','fTip','fOdds','fStake','fAnalysis','fLeague'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('fConf').selectedIndex = 2;
+    renderAll();
+    toast('Tip posted ✓', 'success');
+  } catch(e) { toast('Failed to post tip', 'error'); }
+  btn.textContent = 'Post tip'; btn.disabled = false;
+}
+
+function openLogin() { document.getElementById('loginModal').classList.add('open'); document.getElementById('loginPw').focus(); }
+function closeLogin() { document.getElementById('loginModal').classList.remove('open'); document.getElementById('loginPw').value = ''; document.getElementById('loginError').style.display = 'none'; }
+
+function doLogin() {
+  const pw = document.getElementById('loginPw').value;
+  if (pw === ADMIN_PW) {
+    isAdmin = true;
+    sessionStorage.setItem('tipsterAdmin', '1');
+    closeLogin();
+    updateAdminUI();
+    renderAll();
+    toast('Welcome back, Admin', 'success');
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+
+function logout() {
+  isAdmin = false;
+  sessionStorage.removeItem('tipsterAdmin');
+  updateAdminUI();
+  renderAll();
+}
+
+function updateAdminUI() {
+  document.getElementById('loginBtn').style.display = isAdmin ? 'none' : '';
+  document.getElementById('addTipBtn').style.display = isAdmin ? '' : 'none';
+  document.getElementById('logoutBtn').style.display = isAdmin ? '' : 'none';
+  document.getElementById('adminBadge').style.display = isAdmin ? '' : 'none';
+}
+
+function toast(msg, type = '') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast ${type} show`;
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+document.getElementById('addModal').addEventListener('click', e => { if (e.target === document.getElementById('addModal')) closeAddModal(); });
+document.getElementById('loginModal').addEventListener('click', e => { if (e.target === document.getElementById('loginModal')) closeLogin(); });
+
+updateAdminUI();
+loadTips();
+</script>
+</body>
+</html>
